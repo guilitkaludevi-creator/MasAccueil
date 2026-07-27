@@ -2,11 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#07080f">
 <title>MAS Accueil — Gestion des séjours spécialisés</title>
 <meta name="description" content="Application de réservation et suivi pour Maison d'Accueil Spécialisée">
@@ -139,10 +137,13 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
 /* ===== BUTTONS ===== */
 .btn{display:block;width:100%;padding:14px 20px;border-radius:var(--r2);border:none;
   font-size:15px;font-weight:600;cursor:pointer;transition:all .25s var(--ease);
-  font-family:inherit;color:#fff;letter-spacing:-.2px;position:relative;overflow:hidden;isolation:isolate}
-.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,transparent 55%);pointer-events:none;z-index:0}
-.btn::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transition:left .6s var(--ease);pointer-events:none;z-index:0}
-.btn>*{position:relative;z-index:1}
+  font-family:inherit;color:#fff;letter-spacing:-.2px;position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.15) 0%,transparent 100%)}
+.btn:active{transform:scale(.97)}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,transparent 55%);pointer-events:none;z-index:-1}
+.btn::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transition:left .6s var(--ease);pointer-events:none;z-index:-1}
 .btn:hover::after{left:100%}
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:translateY(1px) scale(.98)}
@@ -436,11 +437,10 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .notif-panel{position:fixed;top:calc(var(--top-h) + 8px);right:16px;width:380px;max-width:calc(100vw - 32px);
   z-index:300;background:rgba(12,14,26,.92);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
   border:1px solid var(--gb2);border-radius:var(--r3);box-shadow:0 32px 80px rgba(0,0,0,.7);
-  display:flex;flex-direction:column;overflow:hidden;max-height:70vh;
-  transform:translateY(-10px) scale(.96) translateZ(0);opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .3s var(--ease),transform .3s var(--spring),visibility 0s linear .3s;will-change:transform,opacity}
-.notif-panel.open{transform:translateY(0) scale(1) translateZ(0);opacity:1;visibility:visible;pointer-events:all;
-  transition:opacity .3s var(--ease),transform .3s var(--spring),visibility 0s linear 0s}
+  display:none;flex-direction:column;overflow:hidden;max-height:70vh;
+  transform:translateY(-10px) scale(.96) translateZ(0);opacity:0;
+  transition:opacity .3s var(--ease),transform .3s var(--spring);will-change:transform,opacity}
+.notif-panel.open{display:flex;transform:translateY(0) scale(1) translateZ(0);opacity:1;pointer-events:all}
 .np-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;
   border-bottom:1px solid var(--gb);flex-shrink:0}
 .np-head h3{font-size:15px;font-weight:800}
@@ -464,13 +464,10 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
 /* Toast notification */
 .toast{position:fixed;top:74px;left:50%;transform:translateX(-50%) translateY(-20px) translateZ(0);z-index:1000;
   background:rgba(20,22,36,.95);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-  border:1px solid var(--gb2);padding:14px 18px;border-radius:var(--r3);display:flex;gap:12px;
+  border:1px solid var(--gb2);padding:14px 18px;border-radius:var(--r3);display:none;gap:12px;
   align-items:center;box-shadow:0 16px 48px rgba(0,0,0,.7);width:min(92%,400px);
-  opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .35s cubic-bezier(.4,0,.2,1),transform .4s var(--spring),visibility 0s linear .4s;
-  will-change:transform,opacity}
-.toast.show{transform:translateX(-50%) translateY(0) translateZ(0);opacity:1;visibility:visible;pointer-events:all;
-  transition:opacity .35s cubic-bezier(.4,0,.2,1),transform .4s var(--spring),visibility 0s linear 0s}
+  opacity:0;transition:opacity .3s cubic-bezier(.4,0,.2,1),transform .35s var(--spring);will-change:transform,opacity}
+.toast.show{display:flex;transform:translateX(-50%) translateY(0) translateZ(0);opacity:1}
 .ti-ico{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
 .ti-ico.s{background:rgba(52,199,89,.2);color:var(--success)}
 .ti-ico.e{background:rgba(255,59,48,.2);color:var(--danger)}
@@ -832,23 +829,12 @@ html[dir=rtl] .msg-bubble.them{align-self:flex-end;border-bottom-left-radius:18p
 html[dir=rtl] .medic-section::before{left:auto;right:0}
 html[dir=rtl] .medic-section .ms-hd{padding-left:0;padding-right:8px}
 
-/* === MOBILE KEYBOARD RESIZE FIX === */
-#app.keyboard-open .bottom-nav { display:none; }
-#app.keyboard-open #mainContent { padding-bottom: 16px !important; }
-@supports(height: 100dvh){
-  .auth-wrap { min-height:100dvh; }
-  #app { height:100dvh; }
-}
-/* Focus a11y */
-*:focus-visible{outline:2px solid #5B8BFF;outline-offset:2px;border-radius:6px}
-.btn:focus-visible,.ico-btn:focus-visible{outline-offset:3px}
-/* Reduced motion */
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}.bg-blob{animation:none}}
 </style>
 <!-- Leaflet / Chart.js / QRCode / html5-qrcode are now loaded on-demand (see loadScriptOnce/loadStyleOnce)
      only when the user actually opens the map, charts, or check-in views. This removes ~250-300KB of
      parse+execute work from every single page load for roles that never touch those features. -->
 <!-- PWA meta -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%235B8BFF'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-size='100' fill='white'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -1345,10 +1331,14 @@ function toast(title, msg='', type='s') {
   $('toastTitle').textContent = title;
   $('toastMsg').textContent = msg;
   const el = $('toast');
+  el.classList.add('show');
   clearTimeout(toastTimer);
-  el.classList.remove('show');
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
-  toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    // Hide completely after transition ends to avoid backdrop-filter artifact
+    setTimeout(() => { if(!el.classList.contains('show')) el.style.display='none'; }, 400);
+  }, 4200);
+  el.style.display = '';
   if('vibrate' in navigator) navigator.vibrate(40);
 }
 
@@ -1390,15 +1380,8 @@ window.readNotif = (id) => {
     n.read = true;
     if(n.action) {
       const p = document.getElementById('notifPanel');
-      if(p) p.classList.remove('open');
-      try {
-        const actionFn = window._notifActions && window._notifActions[n.action];
-        if(actionFn) actionFn();
-        else if(n.action.startsWith('navigateTo')) {
-          const viewMatch = n.action.match(/navigateTo\(['"](.*?)['"]\)/);
-          if(viewMatch) navigateTo(viewMatch[1]);
-        }
-      } catch(e) { console.error('Notif action error', e); }
+      if(p) { p.classList.remove('open'); setTimeout(()=>p.style.display='none',320); }
+      try { eval(n.action); } catch(e) { console.error('Notif action error', e); }
     }
   }
   saveState(); updateNotifBadge(); renderNotifPanel();
@@ -1412,15 +1395,20 @@ window.toggleNotifPanel = () => {
   const isOpen = p.classList.contains('open');
   if(isOpen) {
     p.classList.remove('open');
+    // Wait for opacity transition then hide
+    setTimeout(() => { if(!p.classList.contains('open')) p.style.display='none'; }, 320);
   } else {
-    requestAnimationFrame(() => { p.classList.add('open'); renderNotifPanel(); });
+    p.style.display = 'flex';
+    // Trigger transition on next frame
+    requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('open')));
+    renderNotifPanel();
   }
 };
 document.addEventListener('click', e => {
   const p = $('notifPanel');
   if(p && p.classList.contains('open') && !p.contains(e.target) && e.target.id!=='notifBtn' && !$('notifBtn').contains(e.target)) {
     p.classList.remove('open');
-    
+    setTimeout(() => { if(!p.classList.contains('open')) p.style.display='none'; }, 320);
   }
 });
 
@@ -1855,7 +1843,23 @@ function renderFamBook() {
       <div class="st2">Choisissez un service d'hébergement</div>
       <div class="svc-cards">
         ${state.services.map(s=>{
-          const avail = s.capacity - s.occupied;
+          let maxOcc = s.occupied || 0;
+          if(wizData.startDate && wizData.endDate && wizData.endDate > wizData.startDate) {
+            let occ = 0;
+            let cur = new Date(wizData.startDate);
+            let end = new Date(wizData.endDate);
+            while(cur <= end) {
+              const dStr = cur.toISOString().split('T')[0];
+              const reservedCount = state.reservations.filter(r=>r.status==='accepted' && r.start<=dStr && r.end>=dStr).reduce((acc,r)=>{
+                acc[r.service] = (acc[r.service]||0) + 1;
+                return acc;
+              }, {});
+              if((reservedCount[s.id]||0) > occ) occ = reservedCount[s.id];
+              cur.setDate(cur.getDate() + 1);
+            }
+            maxOcc = occ;
+          }
+          const avail = s.capacity - maxOcc;
           const cls = avail<=0?'avail-full':avail<=2?'avail-lim':'avail-ok';
           const lbl = avail<=0?'Complet':avail<=2?`${avail} place${avail>1?'s':''}`:` Disponible`;
           const svcClass = {appartement:'svc-appt',jour:'svc-jour','repit-adulte':'svc-adult','repit-enfant':'svc-enfant'}[s.id]||'';
@@ -1865,9 +1869,9 @@ function renderFamBook() {
             <div class="sc-name" style="color:${SVC_HEX[s.id]}">${s.name}</div>
             <div class="sc-desc">${s.desc}</div>
             <div class="availability-bar" style="margin-top:10px">
-              ${Array.from({length:s.capacity},(_,i)=>`<div class="ab-seg ${i<s.occupied?'occ':''}" style="background:${SVC_HEX[s.id]}"></div>`).join('')}
+              ${Array.from({length:s.capacity},(_,i)=>`<div class="ab-seg ${i<maxOcc?'occ':''}" style="background:${SVC_HEX[s.id]}"></div>`).join('')}
             </div>
-            <div style="font-size:10px;color:var(--t2);margin-top:6px">${s.occupied}/${s.capacity} occupés</div>
+            <div style="font-size:10px;color:var(--t2);margin-top:6px">${maxOcc}/${s.capacity} occupés${wizData.startDate&&wizData.endDate?' (sur la période)':''}</div>
           </div>`;
         }).join('')}
       </div>
@@ -1986,6 +1990,7 @@ window.updateWizDates = () => {
   const durEl=$('wizDuration');
   if(durEl&&wizData.startDate&&wizData.endDate&&wizData.endDate>wizData.startDate) {
     durEl.textContent=`📆 Durée : ${days(wizData.startDate,wizData.endDate)} jours`;
+    if(wizStep === 1) renderFamBook();
   }
 };
 window.toggleBesoin = (b,checked) => {
@@ -2000,6 +2005,24 @@ window.wizNext = () => {
     if(!s||!e) return toast('Dates requises','Sélectionnez des dates de début et fin.','w');
     if(e<=s) return toast('Dates invalides','La date de fin doit être après le début.','w');
     wizData.startDate=s; wizData.endDate=e;
+    
+    let maxOcc = 0;
+    let cur = new Date(wizData.startDate);
+    let end = new Date(wizData.endDate);
+    while(cur <= end) {
+      const dStr = cur.toISOString().split('T')[0];
+      const reservedCount = state.reservations.filter(r=>r.status==='accepted' && r.start<=dStr && r.end>=dStr).reduce((acc,r)=>{
+        acc[r.service] = (acc[r.service]||0) + 1;
+        return acc;
+      }, {});
+      if((reservedCount[wizData.service]||0) > maxOcc) maxOcc = reservedCount[wizData.service];
+      cur.setDate(cur.getDate() + 1);
+    }
+    const svc = state.services.find(ser=>ser.id===wizData.service);
+    if(svc && (svc.capacity - maxOcc <= 0)) {
+       return toast('Service Complet', 'Il n\'y a plus de places disponibles sur la période choisie.', 'e');
+    }
+
     if(session.role==='partenaire') { const rn=$('wizResidentName')?.value?.trim(); if(!rn) return toast('Résident requis','Indiquez le nom du résident.','w'); wizData.residentName=rn; }
   } else if(wizStep===2) {
     const motif=$('wizMotif')?.value;
@@ -3155,6 +3178,15 @@ function getUnreadMessages(){
   const myId = session.id || session.role;
   return state.threads.reduce((n,th)=> n + (th.unreadFor?.[myId] || 0), 0);
 }
+window.deleteThread = (id) => {
+  if(!confirm("Êtes-vous sûr de vouloir supprimer cette conversation pour tout le monde ?")) return;
+  state.threads = state.threads.filter(t => t.id !== id);
+  state.messages = state.messages.filter(m => m.threadId !== id);
+  if (currentThreadId === id) currentThreadId = null;
+  saveState();
+  toast('Conversation supprimée', '', 'i');
+  renderMessagingView();
+};
 function renderMessagingView(){
   const myId = session.id || session.role;
   // Threads visible to this user
@@ -3182,6 +3214,7 @@ function renderMessagingView(){
           <div class="mt-last">${(t2.lastMsg||'—').slice(0,44)}</div>
         </div>
         ${unread>0?`<div class="mt-badge">${unread}</div>`:''}
+        <button onclick="event.stopPropagation(); deleteThread('${t2.id}')" style="background:none;border:none;color:rgba(245,247,255,0.4);cursor:pointer;padding:4px;font-size:14px" title="Supprimer la conversation">🗑️</button>
       </div>`;
     }).join('') + newBtn;
 
@@ -3242,6 +3275,16 @@ window.uploadGalleryPhoto = () => {
   uploadCategory = 'gallery-photo';
   document.getElementById('fileInput').click();
 };
+window.deletePhoto = (id) => {
+  if(!confirm("Êtes-vous sûr de vouloir supprimer cette photo ?")) return;
+  state.photos = state.photos.filter(p => p.id !== id);
+  saveState();
+  toast('Photo supprimée', '', 'i');
+  if (currentView === 'fam-gallery') renderFamGallery();
+  else if (currentView === 'etab-gallery') renderEtabGallery();
+  closeLightbox();
+};
+
 function renderGalleryView(role){
   const myFam = role==='family' ? state.families.find(f=>f.id===session.id) : null;
   const myRes = myFam ? state.residents.find(r=>r.familyId===myFam.id) : null;
@@ -3252,14 +3295,19 @@ function renderGalleryView(role){
 
   const gridHtml = photos.length===0 ?
     `<div class="empty"><span class="e-ico">📸</span><h4>${t('no_photos')}</h4><p>${role==='etablissement'?'Ajoutez la première photo pour la famille.':'L\'établissement partagera des photos ici bientôt.'}</p></div>` :
-    `<div class="gallery-grid">${photos.map(p=>`
-      <div class="gal-item" onclick="openLightbox('${p.id}')">
+    `<div class="gallery-grid">${photos.map(p=>{
+      const canDelete = role==='etablissement' || p.familyId===session.id;
+      return `<div class="gal-item" onclick="openLightbox('${p.id}')">
         ${p.url ? `<img src="${p.url}" alt="${p.caption||''}" loading="lazy">` : `<div class="gal-placeholder">🖼️</div>`}
         <div class="gi-overlay">
           <div class="gi-caption">${p.caption||'Séjour MAS'}</div>
-          <div class="gi-date">${fmt(p.date)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="gi-date">${fmt(p.date)}</div>
+            ${canDelete ? `<button onclick="event.stopPropagation(); deletePhoto('${p.id}')" style="background:rgba(255,59,48,0.8);border:none;color:#fff;border-radius:4px;padding:2px 6px;cursor:pointer">🗑️</button>` : ''}
+          </div>
         </div>
-      </div>`).join('')}</div>`;
+      </div>`;
+    }).join('')}</div>`;
 
   document.getElementById('mainContent').innerHTML = `
     <div class="view on">
@@ -3805,10 +3853,19 @@ function updateFAB(){
 
 // === PWA ===
 function initPWA(){
-  // Manifest is linked in <head> as manifest.json
-  // Service Worker - register external sw.js
+  // Manifest
+  if(!document.querySelector('link[rel="manifest"]')){
+    const manifest = { name:"MAS Accueil", short_name:"MAS", start_url:".", display:"standalone", background_color:"#07080f", theme_color:"#07080f", orientation:"any", icons:[
+      { src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%235B8BFF'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-size='100' fill='white'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E", sizes:"192x192", type:"image/svg+xml" }
+    ]};
+    const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+    const l = document.createElement('link'); l.rel='manifest'; l.href=URL.createObjectURL(blob); document.head.appendChild(l);
+  }
+  // Service Worker (minimal, in-memory cache)
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration failed:', err));
+    const swCode = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.open('mas-v1').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&(e.request.url.includes('fonts.g')||e.request.url.includes('cdn.'))){c.put(e.request,res.clone())}return res}).catch(()=>c.match('/')))))});`;
+    const blob = new Blob([swCode], {type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
   }
   // Install prompt
   window.addEventListener('beforeinstallprompt', e => {
@@ -3822,31 +3879,6 @@ window.installApp = () => {
 };
 
 // === PULL TO REFRESH ===
-// === VISUAL VIEWPORT (keyboard resize handler) ===
-function initVisualViewport() {
-  if (!window.visualViewport) return;
-  const app = document.getElementById('app');
-  let initialHeight = window.visualViewport.height;
-  window.visualViewport.addEventListener('resize', () => {
-    const currentHeight = window.visualViewport.height;
-    const keyboardOpen = (initialHeight - currentHeight) > 100;
-    if (app) app.classList.toggle('keyboard-open', keyboardOpen);
-    const mainContent = document.getElementById('mainContent');
-    if (mainContent) {
-      mainContent.style.maxHeight = keyboardOpen ? (currentHeight - 66 + 'px') : '';
-    }
-  });
-  window.visualViewport.addEventListener('scroll', () => {
-    const offset = window.visualViewport.offsetTop || 0;
-    const topbar = document.querySelector('.topbar');
-    const bottomNav = document.querySelector('.bottom-nav');
-    const toast = document.getElementById('toast');
-    if (topbar) topbar.style.top = offset + 'px';
-    if (bottomNav) bottomNav.style.bottom = -offset + 'px';
-    if (toast) toast.style.top = (74 + offset) + 'px';
-  });
-}
-
 function initPullToRefresh(){
   const main = document.getElementById('mainContent');
   if(!main) return;
@@ -4015,7 +4047,7 @@ window.buildNav = () => {
 };
 
 // === On launch ===
-setTimeout(()=>{ initPWA(); initPullToRefresh(); initVisualViewport(); applyI18n(); updateFAB(); }, 100);
+setTimeout(()=>{ initPWA(); initPullToRefresh(); applyI18n(); updateFAB(); }, 100);
 
 
 // Periodic reminder check
@@ -4025,3 +4057,4 @@ setInterval(()=>{ if(session) checkReminders(); }, 60000);
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79"}' crossorigin="anonymous"></script>
 </body>
 </html>
+
