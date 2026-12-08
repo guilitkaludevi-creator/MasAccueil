@@ -1,5 +1,12 @@
 ﻿# MAS Accueil - Guide d installation complet
 
+## Animations de l ecran d accueil
+
+Un halo et une inclinaison legere des icones accompagnent le pointeur sur
+ordinateur. Le bouton de connexion famille suit aussi discretement la souris.
+Ces effets sont desactives pour les ecrans tactiles et lorsque la preference
+de mouvement reduit est activee.
+
 ## Structure des fichiers crees
 
 mas-accueil/
