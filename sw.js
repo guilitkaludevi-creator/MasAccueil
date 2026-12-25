@@ -1,18 +1,16 @@
 // ============================================================
-// MAS Accueil — Service Worker v3
-// Stratégie : Cache-first pour les assets, Network-first pour l'API
+// MAS Accueil — Service Worker v4
+// Stratégie : Cache-first pour les assets, Stale-While-Revalidate pour l'app shell, Network-only pour Firebase
 // ============================================================
 
-const CACHE_NAME = 'mas-accueil-v3';
-const OFFLINE_URL = '/index.html';
+const CACHE_NAME = 'mas-accueil-v4';
+const OFFLINE_URL = './index.html';
 
 // Assets à mettre en cache immédiatement à l'installation
 const PRECACHE_ASSETS = [
+  './',
   './index.html',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  // Google Fonts (seront mis en cache au premier accès)
+  './manifest.json'
 ];
 
 // Patterns d'URL à toujours récupérer depuis le réseau (Firebase, APIs)
@@ -39,7 +37,7 @@ const CACHEABLE_PATTERNS = [
 // INSTALL — Pre-cache des assets critiques
 // ============================================================
 self.addEventListener('install', event => {
-  console.log('[SW] Installing MAS Accueil v3...');
+  console.log('[SW] Installing MAS Accueil v4...');
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
@@ -176,23 +174,31 @@ async function offlineFallback() {
     <html lang="fr">
     <head>
       <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#edf2fa">
+      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07080f">
       <title>MAS Accueil — Hors ligne</title>
       <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #07080f; color: #F5F7FF;
-          display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; text-align: center; padding: 20px; }
-        .ico { font-size: 64px; margin-bottom: 20px; }
-        h1 { font-size: 24px; margin-bottom: 10px; }
-        p { color: rgba(245,247,255,.6); font-size: 14px; line-height: 1.6; }
-        button { margin-top: 24px; padding: 14px 28px; background: linear-gradient(135deg, #5B8BFF, #8B6EFF);
-          border: none; border-radius: 12px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+        :root { --bg: #07080f; --card: rgba(255,255,255,.07); --border: rgba(255,255,255,.16); --fg: #F5F7FF; --mut: rgba(245,247,255,.68); --btn: linear-gradient(135deg,#5B8BFF,#8B6EFF); }
+        @media (prefers-color-scheme: light) {
+          :root { --bg: #edf2fa; --card: rgba(255,255,255,.78); --border: rgba(15,23,42,.10); --fg: #0F172A; --mut: rgba(15,23,42,.68); --btn: linear-gradient(135deg,#2563EB,#6366F1); }
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; background: var(--bg); color: var(--fg);
+          display: flex; align-items: center; justify-content: center; min-height: 100dvh; margin: 0; text-align: center; padding: 24px; }
+        .card { max-width: 380px; width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 26px; padding: 32px 24px;
+          backdrop-filter: blur(24px) saturate(185%); -webkit-backdrop-filter: blur(24px) saturate(185%); box-shadow: 0 24px 64px rgba(0,0,0,.18); }
+        .ico { font-size: 54px; margin-bottom: 16px; }
+        h1 { font-size: 22px; letter-spacing: -0.025em; margin: 0 0 10px; }
+        p { color: var(--mut); font-size: 14px; line-height: 1.55; margin: 0; }
+        button { margin-top: 24px; min-height: 46px; padding: 12px 26px; background: var(--btn);
+          border: none; border-radius: 16px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
       </style>
     </head>
     <body>
-      <div>
+      <div class="card">
         <div class="ico">📡</div>
         <h1>Vous êtes hors ligne</h1>
-        <p>MAS Accueil nécessite une connexion internet pour<br>accéder aux données en temps réel.</p>
+        <p>MAS Accueil nécessite une connexion internet pour accéder aux données en temps réel.</p>
         <button onclick="location.reload()">↻ Réessayer</button>
       </div>
     </body>
