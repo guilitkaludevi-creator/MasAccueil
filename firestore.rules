@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: appData
+    // Document ID: mas_v3_state (singleton shared application state)
+    // Fields (all validated on create and update; unknown keys rejected):
+    //   - services: list (optional, max 100) - service definitions & capacities
+    //   - reservations: list (optional, max 5000) - stay/day-care reservations
+    //   - residents: list (optional, max 2000) - resident records
+    //   - events: list (optional, max 5000) - calendar events
+    //   - planning: map (optional, max 2000 keys) - schedule mapping
+    //   - notifications: list (optional, max 2000) - in-app notifications
+    //   - families: list (optional, max 2000) - family accounts & contact info
+    //   - partners: list (optional, max 1000) - partner organizations
+    //   - documents: list (optional, max 2000) - document metadata records
+    //   - admissions: list (optional, max 2000) - admission requests
+    //   - etabCredentials: map (optional, keys: id, pwd strings) - establishment login
+    //   - dirCredentials: map (optional, keys: id, pwd strings) - direction login
+    //   - sentReminders: list (optional, max 5000) - reminder audit records
+    //   - messages: list (optional, max 10000) - messaging entries
+    //   - threads: list (optional, max 2000) - messaging thread metadata
+    //   - photos: list (optional, max 500) - gallery photo records
+    //   - reviews: list (optional, max 2000) - family reviews
+    //   - medicalRecords: map (optional, max 2000 keys) - resident medical records
+    //   - checkins: list (optional, max 5000) - arrival/departure check-ins
+    //   - partnerLocations: list (optional, max 500) - map location entries
+    //   - lang: string (optional, 2..10 chars) - UI language code (e.g. 'fr', 'en', 'ar')
+    //   - _seeded_v4: bool (optional) - one-time demo seeding marker set by index.html
+    //
+    // Security Note (prototype limitation):
+    //   Because the client currently stores multi-role state (including
+    //   credentials, family PII, and medical records) inside a single shared
+    //   document and relies on Firebase Auth Anonymous sign-in, these rules
+    //   enforce authentication, strict top-level key allowlisting, basic type
+    //   and size bounds, and deny deletion. Before production deployment,
+    //   migrate to per-user Firebase Auth accounts with custom claims, split
+    //   data into per-domain collections, and move credential checks off-client.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    function isValidMapSize(val, maxKeys) {
+      return val is map && val.size() <= maxKeys;
+    }
+
+    function isValidOptionalList(data, key, maxSize) {
+      return !(key in data) || isValidList(data[key], maxSize);
+    }
+
+    function isValidOptionalMap(data, key, maxKeys) {
+      return !(key in data) || isValidMapSize(data[key], maxKeys);
+    }
+
+    function isValidCredentialsMap(m) {
+      return m is map &&
+        m.keys().hasAll(['id', 'pwd']) &&
+        m.keys().hasOnly(['id', 'pwd']) &&
+        m['id'] is string && m['id'].size() > 0 && m['id'].size() <= 100 &&
+        m['pwd'] is string && m['pwd'].size() > 0 && m['pwd'].size() <= 200;
+    }
+
+    function isValidOptionalCredentials(data, key) {
+      return !(key in data) || isValidCredentialsMap(data[key]);
+    }
+
+    function hasOnlyAllowedStateKeys(data) {
+      return data.keys().hasOnly([
+        'services',
+        'reservations',
+        'residents',
+        'events',
+        'planning',
+        'notifications',
+        'families',
+        'partners',
+        'documents',
+        'admissions',
+        'etabCredentials',
+        'dirCredentials',
+        'sentReminders',
+        'messages',
+        'threads',
+        'photos',
+        'reviews',
+        'medicalRecords',
+        'checkins',
+        'partnerLocations',
+        'lang',
+        '_seeded_v4'
+      ]);
+    }
+
+    // Domain Validator (called on BOTH create and update)
+    function isValidMasState(data) {
+      return data is map &&
+        data.size() > 0 &&
+        hasOnlyAllowedStateKeys(data) &&
+        isValidOptionalList(data, 'services', 100) &&
+        isValidOptionalList(data, 'reservations', 5000) &&
+        isValidOptionalList(data, 'residents', 2000) &&
+        isValidOptionalList(data, 'events', 5000) &&
+        isValidOptionalMap(data, 'planning', 2000) &&
+        isValidOptionalList(data, 'notifications', 2000) &&
+        isValidOptionalList(data, 'families', 2000) &&
+        isValidOptionalList(data, 'partners', 1000) &&
+        isValidOptionalList(data, 'documents', 2000) &&
+        isValidOptionalList(data, 'admissions', 2000) &&
+        isValidOptionalCredentials(data, 'etabCredentials') &&
+        isValidOptionalCredentials(data, 'dirCredentials') &&
+        isValidOptionalList(data, 'sentReminders', 5000) &&
+        isValidOptionalList(data, 'messages', 10000) &&
+        isValidOptionalList(data, 'threads', 2000) &&
+        isValidOptionalList(data, 'photos', 500) &&
+        isValidOptionalList(data, 'reviews', 2000) &&
+        isValidOptionalMap(data, 'medicalRecords', 2000) &&
+        isValidOptionalList(data, 'checkins', 5000) &&
+        isValidOptionalList(data, 'partnerLocations', 500) &&
+        (!('lang' in data) || (data['lang'] is string && data['lang'].size() >= 2 && data['lang'].size() <= 10)) &&
+        (!('_seeded_v4' in data) || data['_seeded_v4'] is bool);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /appData/mas_v3_state {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidMasState(request.resource.data);
+      allow update: if isAuthenticated() && isValidMasState(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Default deny catch-all for all other collections and documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1549,7 +1549,6 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb{background: rgba(15,23,42,.18
 
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdn.jsdelivr.net https://guilitkaludevi-creator.github.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://guilitkaludevi-creator.github.io; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://guilitkaludevi-creator.github.io https://www.data.gouv.fr https://base-donnees-publique.medicaments.gouv.fr; object-src 'none'; base-uri 'self';">
-  <link rel="stylesheet" href="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/glassy-sidebar.css">
 </head>
 <body>
 
@@ -1802,6 +1801,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js';
 import { getFirestore, doc, setDoc, updateDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 // === FIREBASE INIT ===
 const firebaseConfig = {
@@ -1817,6 +1817,17 @@ const fbApp = initializeApp(firebaseConfig);
 const storage = getStorage(fbApp);
 const analytics = getAnalytics(fbApp);
 const db = getFirestore(fbApp);
+const fbAuth = getAuth(fbApp);
+const _fbAuthPromise = new Promise((resolve) => {
+  onAuthStateChanged(fbAuth, (user) => {
+    if (user) { resolve(user); }
+    else {
+      signInAnonymously(fbAuth)
+        .then((cred) => resolve(cred.user))
+        .catch((err) => { console.warn('[MasAccueil Auth] Anonyme indisponible:', err?.code || err?.message); resolve(null); });
+    }
+  });
+});
 
 // === CONSTANTS ===
 const SK = 'mas_v3_state';
@@ -1900,9 +1911,11 @@ function saveState() {
     });
     if(!any) return;
     _lastLocalWriteAt = Date.now();
-    updateDoc(stateDocRef, changed).catch(err => {
-      // Doc may not exist yet (very first save ever) or another transient error — fall back to a full write.
-      setDoc(stateDocRef, state, { merge:true }).catch(e2=>console.error('Firestore save err', e2));
+    _fbAuthPromise.then(() => {
+      updateDoc(stateDocRef, changed).catch(err => {
+        // Doc may not exist yet (very first save ever) or another transient error — fall back to a full write.
+        setDoc(stateDocRef, state, { merge:true }).catch(e2=>console.error('Firestore save err', e2));
+      });
     });
   } catch(e) {}
 }
@@ -1923,8 +1936,8 @@ state = loadState() || JSON.parse(JSON.stringify(DS));
 if(!state.lang) state.lang = 'fr';
 resyncBaseline();
 
-// Real-time Firebase Sync
-onSnapshot(stateDocRef, (docSnap) => {
+// Real-time Firebase Sync (attendre la session Firebase Auth)
+_fbAuthPromise.then(() => onSnapshot(stateDocRef, (docSnap) => {
   // Skip our own optimistic writes bouncing back: they carry no new info and
   // re-processing them causes needless full re-renders (lost scroll/focus/flicker).
   if (docSnap.metadata && docSnap.metadata.hasPendingWrites) return;
@@ -1991,7 +2004,7 @@ onSnapshot(stateDocRef, (docSnap) => {
     setDoc(stateDocRef, state);
     resyncBaseline();
   }
-});
+}));
 
 let session = loadSession();
 let currentRole = null;
@@ -4854,8 +4867,26 @@ setInterval(()=>{ if(session) checkReminders(); }, 60000);
 
   <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/app-resilience.js"></script>
   <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/bdpm-client.js"></script>
-  <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/glassy-sidebar.js"></script>
-  <script>window.addEventListener("DOMContentLoaded",function(){if(window.GlassySidebar)window.GlassySidebar.init({"title": "MAS Accueil", "subtitle": "Séjours · BDPM", "initials": "MA", "enableBdpm": true, "expanded": false, "items": [{"icon": "📅", "label": "Séjours & Planning", "selector": "main, body"}]});});</script>
+
+  <button id="bdpm-fab" type="button" aria-label="Ouvrir le référentiel médicaments BDPM (Alt+M)" title="BDPM Médicaments (Alt+M)" style="position:fixed;bottom:18px;right:18px;z-index:9000;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.45);background:rgba(2,132,199,0.92);color:#fff;font:600 12.5px/1 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 8px 24px -6px rgba(2,132,199,0.55);backdrop-filter:blur(12px);cursor:pointer;">💊 BDPM</button>
+  <script>
+    (function () {
+      var fab = document.getElementById("bdpm-fab");
+      if (!fab) return;
+      function openBdpm() {
+        if (window.BDPMClient && typeof window.BDPMClient.openBdpmModal === "function") {
+          window.BDPMClient.openBdpmModal();
+        }
+      }
+      fab.addEventListener("click", openBdpm);
+      document.addEventListener("keydown", function (e) {
+        if (e.altKey && e.key.toLowerCase() === "m") {
+          e.preventDefault();
+          openBdpm();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
 
