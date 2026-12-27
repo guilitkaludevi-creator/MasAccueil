@@ -1546,6 +1546,10 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb{background: rgba(15,23,42,.18
      parse+execute work from every single page load for roles that never touch those features. -->
 <!-- PWA meta -->
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%235B8BFF'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-size='100' fill='white'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
+
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdn.jsdelivr.net https://guilitkaludevi-creator.github.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://guilitkaludevi-creator.github.io; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://guilitkaludevi-creator.github.io https://www.data.gouv.fr https://base-donnees-publique.medicaments.gouv.fr; object-src 'none'; base-uri 'self';">
+  <link rel="stylesheet" href="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/glassy-sidebar.css">
 </head>
 <body>
 
@@ -4847,6 +4851,11 @@ setTimeout(()=>{ applyTheme(document.documentElement.dataset.theme || 'dark'); i
 setInterval(()=>{ if(session) checkReminders(); }, 60000);
 
 </script>
+
+  <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/app-resilience.js"></script>
+  <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/bdpm-client.js"></script>
+  <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/glassy-sidebar.js"></script>
+  <script>window.addEventListener("DOMContentLoaded",function(){if(window.GlassySidebar)window.GlassySidebar.init({"title": "MAS Accueil", "subtitle": "Séjours · BDPM", "initials": "MA", "enableBdpm": true, "expanded": false, "items": [{"icon": "📅", "label": "Séjours & Planning", "selector": "main, body"}]});});</script>
 </body>
 </html>
 
